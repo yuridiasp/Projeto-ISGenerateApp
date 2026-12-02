@@ -8,7 +8,8 @@ import { readExcelFile } from "../../src/repositories/xlsx/excelISFile.repositor
 import { extractPdfDiaryMetadata, normalizePdfDiaryText } from "../../src/helpers/pdfDiaryText.helpers"
 import { parsePdfDiaryRecords } from "../../src/services/pdfDiaryParser/pdfDiaryParser.services"
 import { parseWordDiaryRecords } from "../../src/services/diaryParser/wordDiaryParser.services"
-import { normalizeDiaryText } from "../../src/helpers/diaryText.helpers";
+import { normalizeDiaryText } from "../../src/helpers/diaryText.helpers"
+import { readRecorteCsvFile } from "../../src/repositories/csv/recorteCsv.repositories"
 
 function docPath(fileName: string) {
   return path.resolve(__dirname, "..", "..", "doc", fileName)
@@ -307,4 +308,15 @@ describe("leitura de documentos reais da pasta doc", () => {
       ])
     );
   }, 30000);
+
+  it("importa 38 publicacoes do CSV com cabecalho deslocado e totalizador", () => {
+    const filePath = docPath("publicacoes_exportadas-50-8776881-20261202_080758.csv")
+    const records = readRecorteCsvFile(filePath);
+
+    expect(records).toHaveLength(38);
+    expect(new Set(records.map(record => record.case_number)).size).toBe(37);
+    expect(records.every(record => record.validateMode === "RECORTE")).toBe(true);
+    expect(records.every(record => record.publication_date.format("DD/MM/YYYY") === "02/12/2026")).toBe(true);
+    expect(records.every(record => record.availability_date?.format("DD/MM/YYYY") === "01/12/2026")).toBe(true);
+  });
 })

@@ -1,15 +1,17 @@
+import fs from 'fs'
+
 import { FileError } from "@models/errors/fileError.models"
 import { Result } from "@models/results/result.models"
 import { readExcelFile } from "@repositories/xlsx/excelISFile.repositories"
 import { ValidationError } from "@models/errors/validationError.models"
 import { readWordFile } from "@repositories/word/wordISFile.repositories"
-import fs from 'fs'
 import { NotFoundError } from "@models/errors"
 import { ISAnalysisDTO } from "@models/handleIntimationsReport/handleIntimationsReport.models";
 import { normalizeDiaryRecordsToISAnalysisDTO } from "@mappers/diaryRecordToISAnalysis.mapper";
 import { readDiaryAutomatically } from "@services/diaryAutoReader/diaryAutoReader.services";
 import { repairBrokenDiaryRecords } from "@mappers/repairBrokenDiaryRecords.mapper";
 import { getErrorMessage } from "@helpers/index";
+import { readRecorteCsvFile } from "@repositories/csv/recorteCsv.repositories";
 
 export interface iFileData {
     filePath: string,
@@ -46,12 +48,12 @@ export async function getOjectValidatePublicationService(file: iFileData): Promi
             const fileExists = fs.existsSync(file.filePath)
             
             if (fileExists) {
-                const regexToExcekFile = /\.(xls|xlsx|xlsm|csv)$/
+                if (/\.csv$/i.test(file.filePath)) {
+                    return { success: true, data: { file: readRecorteCsvFile(file.filePath) } };
+                }
 
-                if (regexToExcekFile.test(file.filePath)) {
-                    const resulstXLSX = readExcelFile(file.filePath)
-                    
-                    return { success: true, data: { file: resulstXLSX  } }
+                if (/\.(xls|xlsx|xlsm)$/i.test(file.filePath)) {
+                    return { success: true, data: { file: readExcelFile(file.filePath) } };
                 }
 
                 const diaryRecords = await readDiaryAutomatically(file)

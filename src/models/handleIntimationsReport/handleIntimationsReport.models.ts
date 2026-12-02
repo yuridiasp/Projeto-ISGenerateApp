@@ -41,5 +41,5 @@ export interface ISAnalysisDTO {
     justification: string;
     paragraph?: string;
     validateMode: "DEFAULT" | "RECORTE" | "PUB_VAL";
-    objectRecorte?: lineXlsxIS;
+    objectRecorte?: lineXlsxIS | Record<string, string>;
 }

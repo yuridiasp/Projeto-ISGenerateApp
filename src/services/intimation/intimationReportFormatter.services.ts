@@ -8,10 +8,7 @@ import {
   mapValidationReportToRecorteRow
 } from "@mappers/recorteReport.mapper";
 
-export function formatIntimationReportData(
-  validations: iValidationReport[],
-  isRecorte: boolean
-): FormattedIntimationReport {
+export function formatIntimationReportData(validations: iValidationReport[], isRecorte: boolean): FormattedIntimationReport {
   const unregisteredCount = countUnregisteredIntimations(validations);
 
   if (isRecorte) {
@@ -29,21 +26,15 @@ export function formatIntimationReportData(
   };
 }
 
-function countUnregisteredIntimations(
-  validations: iValidationReport[]
-): number {
+function countUnregisteredIntimations(validations: iValidationReport[]): number {
   return validations.filter(validation => !validation.isRegistered).length;
 }
 
-function formatDefaultReportData(
-  validations: iValidationReport[]
-): ReportValidationData[] {
+function formatDefaultReportData(validations: iValidationReport[]): ReportValidationData[] {
   return validations.filter(validation => !validation.isRegistered);
 }
 
-function formatRecorteReportData(
-  validations: iValidationReport[]
-): ReportValidationData[] {
+function formatRecorteReportData(validations: iValidationReport[]): ReportValidationData[] {
   if (validations.length === 0) {
     return [];
   }

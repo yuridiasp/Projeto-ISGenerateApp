@@ -2,6 +2,7 @@ import { CellObject } from "xlsx-js-style";
 import { excelDateToJsDate } from "@utils/date/excelDateToJsDate.utils";
 import { reportCellStyle } from "@constants/reportCellStyle.constants";
 import { iValidationReport } from "@models/validations";
+import { parseDiaryDate } from "@mappers/diaryRecordToISAnalysis.mapper";
 
 type RecorteObject = Record<string, any>;
 
@@ -34,29 +35,17 @@ export function mapValidationReportToRecorteRow(
     });
 
     return previous;
-  }, []);
+  }, [] as CellObject[]);
 }
 
-function getRecorteCellValue(
-  objectRecorte: RecorteObject,
-  key: string,
-  isDateColumn: boolean
-): string {
-  const rawValue = objectRecorte[key];
+function getRecorteCellValue(objectRecorte: RecorteObject, key: string, isDateColumn: boolean): string {
+    const rawValue = objectRecorte[key];
+    if (!isDateColumn) return String(rawValue ?? "");
 
-  if (!isDateColumn) {
-    return String(rawValue ?? "");
-  }
+    const raw = String(rawValue ?? "").trim();
+    const date = /^\d{4,6}(?:\.\d+)?$/.test(raw) ? excelDateToJsDate(raw) : parseDiaryDate(raw);
 
-  const date = excelDateToJsDate(rawValue);
+    if (!date.isValid()) return raw;
 
-  // Mantida a regra atual do sistema.
-  // Se futuramente desejar remover esse ajuste, centralizamos a alteração aqui.
-  return date
-    .tz()
-    .hour(0)
-    .minute(0)
-    .second(28)
-    .millisecond(0)
-    .format("YYYY-MM-DD HH:mm:ss");
+    return date.tz().hour(0).minute(0).second(28).millisecond(0).format("YYYY-MM-DD HH:mm:ss");
 }

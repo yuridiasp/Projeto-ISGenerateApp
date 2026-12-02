@@ -34,7 +34,8 @@ export async function openFileDialog(
           "doc",
           "docx",
           "xhtml",
-          "pdf"
+          "pdf",
+          "csv"
         ]
       }
     ]
